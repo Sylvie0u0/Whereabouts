@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whereabouts"
+version = "0.1.0"
+description = "Location awareness for chat assistants: route book, coordinates to place names, and a 'where is the user now' tracker with a teleport check."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "CC BY-NC 4.0" }
+authors = [{ name = "Sylvie0u0" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Sylvie0u0/Whereabouts"
+
+[tool.setuptools]
+packages = ["whereabouts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

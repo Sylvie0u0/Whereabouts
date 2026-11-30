@@ -1,0 +1,19 @@
+# A made-up example. Replace with your own places.
+# 一个虚构的例子，换成你自己的地方。
+
+Maple Hall -> Library = 12 min walk
+Maple Hall -> Science Center = 18 min walk
+Library -> Science Center = 8 min walk
+Maple Hall -> Union Station = 25 min bus
+Union Station -> Harbor City = 2.5 h train
+Harbor City -> Pier 9 = 15 min subway
+
+alias: dorm, my room, 宿舍 = Maple Hall
+alias: lib, 图书馆 = Library
+alias: the city, 城里 = Harbor City
+
+area: Campus = Maple Hall, Library, Science Center, campus, 学校
+area: Harbor City = Harbor City, Pier 9, downtown, 市中心
+
+place: Maple Hall = 47.6553, -122.3035, 120m
+place: Library = 47.6563, -122.3105, 80m
