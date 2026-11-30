@@ -111,3 +111,15 @@ def test_stores_round_trip(book, t0, store):
     st = tr.current()
     assert (st.place, st.activity) == ("Library", "studying")
     assert st.until.astimezone(TZ) == t0 + 45 * M
+
+
+def test_dont_rush_while_busy(book, t0):
+    tr = Tracker(book, tz=TZ)
+    tr.update("Maple Hall", "cooking", minutes=40, now=t0)
+    assert "don't ask whether it's done" in tr.context_block(now=t0 + 5 * M)
+    assert "don't ask whether it's done" not in tr.context_block(now=t0 + 50 * M)   # time's up: fine to ask
+    tr.update(destination="Union Station", now=t0 + 60 * M)                         # travelling: no such line
+    assert "don't ask whether it's done" not in tr.context_block(now=t0 + 65 * M)
+    zh = Tracker(book, tz=TZ, lang="zh")
+    zh.update("宿舍", "做饭", minutes=40, now=t0)
+    assert "不要几分钟后就问她做完没有" in zh.context_block(now=t0 + 5 * M)

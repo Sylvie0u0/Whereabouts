@@ -33,7 +33,7 @@ paragraph for the system prompt.
 git clone https://github.com/Sylvie0u0/Whereabouts.git
 cd Whereabouts
 python examples/demo.py      # no install, no dependencies
-pip install pytest && pytest # 30 tests
+pip install pytest && pytest # 31 tests
 ```
 
 ## 1. Route book
@@ -104,6 +104,8 @@ What the tracker does for the model:
 
 | situation | result |
 |---|---|
+| no duration given | the model is asked to estimate how long that usually takes |
+| activity still running | "until then, don't ask whether it's done after just a few minutes" |
 | `30` / `2h` / `13:30` | absolute time; at 01:00, "until 06:30" means today 06:30, at noon "until 09:00" means tomorrow |
 | only the activity changed | keeps the last place (dinner is over, still at home) |
 | on the way, ETA passed | treated as arrived at the destination |
@@ -149,7 +151,7 @@ with `source="user"` are always accepted.
 git clone https://github.com/Sylvie0u0/Whereabouts.git
 cd Whereabouts
 python examples/demo.py      # 不用安装，没有依赖
-pip install pytest && pytest # 30 个测试
+pip install pytest && pytest # 31 个测试
 ```
 
 ### 1. 路线表
@@ -186,6 +188,8 @@ pip install pytest && pytest # 30 个测试
 代码替模型做的事：
 
 - "30 分钟 / 2 小时 / 13:30"换成具体时间；凌晨 1 点说"睡到 6:30"是今天 6:30，中午说"到 9:00"是明天。
+- 她没说要多久 → 让模型按这件事通常要的时间估。
+- **防催**：事情还没到点 → 提醒模型按通常要的时间判断进度，不要几分钟后就问她做完没有。
 - 只换了在做的事 → 地点沿用上一条（吃完饭还在宿舍）。
 - 在路上、预计时间过了 → 当作已经到了。
 - 事情到点结束，但地点在 `ttl_hours` 内仍然有效；太久没更新就提醒"可能已过时"。

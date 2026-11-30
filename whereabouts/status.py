@@ -106,13 +106,15 @@ TEXT: Dict[str, Dict[str, str]] = {
         "today": "", "tomorrow": "tomorrow ", "yesterday": "yesterday ",
         "head": "[Where the user is] ", "none": "Nothing recorded yet. ",
         "hint": "If the user's recent messages make it clear where they are or what they're doing, end your reply with one "
-                "[status: place | activity | duration] line; if it's unclear and relevant, just ask them naturally.",
+                "[status: place | activity | duration] line (if they didn't say how long, estimate how long that usually takes); "
+                "if it's unclear and relevant, just ask them naturally.",
         "wrong": "What you noted before (\"{note}\") was wrong, the user said; it has been cleared. ",
         "arrived": "they should have arrived at {where} by {time}",
         "ended": "\"{what} until {time}\" has ended",
         "this": "that", "at_now": "At {where} (noted {time}). {ended}; what they're doing now is unclear. ",
         "stale": "{span} ago they were at {where}; this may be out of date. ",
         "old": "\n(This was {span} ago and may be out of date — don't treat it as what they're doing now. {hint})",
+        "busy": " Until then, judge progress by how long this usually takes — don't ask whether it's done after just a few minutes.",
         "saved": "Noted: {text}", "cleared": "Cleared",
         "teleport": "Not saved. They were at {origin} {span} ago, and {origin} → {place} takes at least {need}. "
                     "The times don't add up — ask them how they got there and where they are now; "
@@ -124,7 +126,8 @@ TEXT: Dict[str, Dict[str, str]] = {
         "left": "还有 {span}", "past": "已经过了 {span}", "by_user": "{time} 她自己改的", "by_model": "{time} 你记的",
         "today": "", "tomorrow": "明天 ", "yesterday": "昨天 ",
         "head": "【她的现在】", "none": "还没有记录。",
-        "hint": "从她最近的消息看得出她现在在哪、在做什么，这次回复最后就写一行 [status: 地点 | 在做什么 | 多久] 记下来；"
+        "hint": "从她最近的消息看得出她现在在哪、在做什么，这次回复最后就写一行 [status: 地点 | 在做什么 | 多久] 记下来"
+                "（她没说多久就按这件事通常要的时间估）；"
                 "看不出来、又和话题有关时，再自然地问她。",
         "wrong": "你之前记的「{note}」，她说你记错了，已经清空。",
         "arrived": "她 {time} 应该已经到 {where} 了",
@@ -132,6 +135,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "this": "这件事", "at_now": "在 {where}（{time} 记的）。{ended}，她现在在做什么不确定。",
         "stale": "{span}前记的是 {where}，可能已过时。",
         "old": "\n（这是 {span}前的记录，可能已过时，不要当成她现在的状态。{hint}）",
+        "busy": "到点之前按这件事通常要的时间来判断进度，不要几分钟后就问她做完没有。",
         "saved": "已记下：{text}", "cleared": "已清空",
         "teleport": "没有记下。她上次在{origin}（{span}前），{origin}到{place}最快要 {need}，时间对不上。"
                     "先问她是怎么过去的、现在到底在哪；她确认之后再写一次，最后加一栏「确认」。",
@@ -259,6 +263,8 @@ class Tracker:
                 return t["head"] + t["at_now"].format(where=where, time=self._time(st.created_at, now), ended=ended) + t["hint"]
             return t["head"] + t["stale"].format(span=self._span(age), where=where) + t["hint"]
         line = t["head"] + self.describe(st, now) + ("." if self.lang == "en" else "。")
+        if st.activity and st.until and st.until > now and not st.destination:
+            line += t["busy"]                      # don't rush: "are you done yet?" five minutes in
         if not place_fresh:
             line += t["old"].format(span=self._span(age), hint=t["hint"])
         return line
